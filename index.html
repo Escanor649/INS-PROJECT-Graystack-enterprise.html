@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title> GrayStack Enterprises.com</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    /* Reset */
+    body, html {
+      height: 100%;
+      width: 100%;
+      margin: 0;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 250px;
+      height: 100%;
+      background-color: #333;
+      color: white;
+      overflow-x: hidden;
+      padding: 15px;
+      transition: width 0.3s ease, padding 0.3s ease;
+      z-index: 1000;
+    }
+
+    .sidebar-collapse {
+      width: 0 !important;
+      padding: 0 !important;
+      overflow: hidden;
+    }
+
+    .sidebar-content {
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.3s ease;
+    }
+
+    .sidebar-collapse .sidebar-content {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Sidebar Toggle Button */
+    .sidebar-toggle-btn {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      background: #14b62a;
+      border: none;
+      color: white;
+      font-size: 1.5rem;
+      padding: 5px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      z-index: 1100;
+    }
+
+    /* Main Content */
+    .main-content {
+      margin-left: 260px;
+      padding: 20px;
+      width: 90%;
+      transition: all 0.3s ease;
+    }
+
+    .sidebar-collapse ~ .main-content {
+      margin-left: 0 !important;
+      width: 100% !important;
+    }
+
+    /* Full-width Section */
+    .container-fullwidth {
+      width: 100%;
+      background-color: #14b62afb;
+      text-align: center;
+      padding: 20px 0;
+      margin-top: 30px;
+    }
+
+    .container-fullwidth h1 {
+      font-size: 2.5rem;
+      font-weight: bold;
+      color: #fff;
+    }
+
+    .container-fullwidth h4 {
+      font-size: 1.5rem;
+      color: #fff;
+      font-family: 'Times New Roman', Times, serif;
+      font-weight: bold;
+    }
+
+    /* Image Container */
+    .img-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-top: 20px;
+    }
+
+    /* General Body */
+    body {
+      margin: 0;
+      padding: 0;
+      width: 83%;
+      margin-left: 15%;
+      margin-top: 30px;
+      background-color: #212529;
+      color: #fff;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* Pricing Section */
+    .pricing-header h1 {
+      color: #14b62a;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      text-shadow: 2px 2px 5px rgba(0,0,0,0.5);
+    }
+
+    .card {
+      border: none;
+      border-radius: 15px;
+      overflow: hidden;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      background: linear-gradient(135deg, #2b2f36, #1c1f24);
+      color: #fff;
+    }
+
+    .card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0px 15px 30px rgba(0, 0, 0, 0.6);
+    }
+
+    .card-header {
+      font-size: 1.2rem;
+      font-weight: bold;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #14b62a, #0f8c20);
+      color: white !important;
+    }
+
+    .card-title {
+      font-size: 2.5rem;
+      color: #14b62a;
+      font-weight: 700;
+    }
+
+    .card-body ul li {
+      padding: 5px 0;
+      font-size: 1rem;
+      color: #ddd;
+    }
+
+    /* Buttons */
+    .btn {
+      border-radius: 25px;
+      font-weight: bold;
+      text-transform: uppercase;
+      transition: all 0.3s ease-in-out;
+    }
+
+    .btn-outline-primary {
+      border-color: #14b62a;
+      color: #14b62a;
+    }
+
+    .btn-outline-primary:hover {
+      background-color: #14b62a;
+      color: #fff;
+    }
+
+    .btn-primary {
+      background: linear-gradient(90deg, #14b62a, #0f8c20);
+      border: none;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(90deg, #0f8c20, #14b62a);
+      box-shadow: 0 4px 15px rgba(20, 182, 42, 0.5);
+    }
+
+    /* Comparison Table */
+    table th, table td {
+      vertical-align: middle;
+    }
+
+    table img {
+      max-width: 80px;
+      border-radius: 10px;
+      box-shadow: 0px 5px 15px rgba(0,0,0,0.5);
+      transition: transform 0.3s ease;
+    }
+
+    table img:hover {
+      transform: scale(1.1);
+    }
+
+    .display-6 {
+      color: #14b62a;
+      font-weight: 700;
+      margin-top: 40px;
+    }
+
+    /* Footer */
+    footer {
+      background: #181a1e;
+      border-radius: 15px;
+      padding: 30px;
+      margin-top: 50px;
+      color: #bbb;
+    }
+
+    footer h5 {
+      color: #14b62a;
+      font-weight: 700;
+    }
+
+    footer a {
+      color: #bbb;
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      color: #14b62a;
+    }
+
+    /* Carousel */
+    .carousel-inner img {
+      max-height: 400px;
+      width: auto;
+      margin: 0 auto;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+
+    /* Responsive */
+    @media (max-width: 1200px) {
+      .main-content {
+        margin-left: 220px;
+        width: calc(100% - 220px);
+      }
+      .carousel-inner img {
+        max-height: 500px;
+      }
+    }
+
+    @media (max-width: 992px) {
+      .sidebar {
+        width: 200px;
+      }
+      .main-content {
+        margin-left: 200px;
+        width: calc(100% - 200px);
+      }
+      .carousel-inner img {
+        max-height: 400px;
+      }
+      .card-title {
+        font-size: 2rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+      }
+      .main-content {
+        margin-left: 0;
+        width: 100%;
+      }
+      .carousel-inner img {
+        max-height: 350px;
+        width: 100%;
+      }
+      .row-cols-md-3 > * {
+        flex: 0 0 100%;
+        max-width: 100%;
+      }
+      table img {
+        max-width: 60px;
+      }
+    }
+
+    @media (max-width: 576px) {
+      .container-fullwidth h1 {
+        font-size: 1.5rem;
+      }
+      .container-fullwidth h4 {
+        font-size: 1rem;
+      }
+      .carousel-inner img {
+        max-height: 250px;
+      }
+      footer h5 {
+        font-size: 1rem;
+      }
+    }
+  </style>
+</head>
+<body class="gradient-background">
+
+  <!-- Sidebar Toggle Button -->
+  <button class="sidebar-toggle-btn" onclick="toggleSidebar()">☰</button>
+
+  <!-- Sidebar -->
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-content text-center">
+      <a href="/" class="d-flex align-items-center justify-content-center mb-3 text-white text-decoration-none">
+        <span class="fs-4">Sidebar</span>
+      </a>
+      <hr>
+      <ul class="nav nav-pills flex-column mb-auto">
+        <li class="nav-item"><a href="./Home.html" class="nav-link active">Home</a></li>
+        <li><a href="./Login manager.html" class="nav-link text-white">Dashboard</a></li>
+        <li><a href="./employee.html" class="nav-link text-white">Recent sales</a></li>
+        <li><a href="./products.html" class="nav-link text-white">Products</a></li>
+        <li><a href="./about.html" class="nav-link text-white">About</a></li>
+      </ul>
+      <hr>
+      <div class="dropdown">
+        <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+          <img src="./ins images/bell-fill.svg" alt="" width="32" height="32" class="rounded-circle me-2">
+          <strong>Others</strong>
+        </a>
+        <ul class="dropdown-menu dropdown-menu-dark text-small shadow">
+          <li><a class="dropdown-item" href="#">New project...</a></li>
+          <li><a class="dropdown-item" href="#">Settings</a></li>
+          <li><a class="dropdown-item" href="#">Profile</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item" href="#">Sign out</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="img-container">
+      <a href="./ins images/office workstation.jpg">
+        <img src="./ins images/office workstation.jpg" alt="Office Workstation" width="350" height="250" class="me-2">
+      </a>
+    </div>
+
+    <!-- Navigation Links -->
+    <ul class="nav col-12 col-lg-auto me-lg-auto mb-2 justify-content-center mb-md-0" id="links-emphasis">
+      <li><a href="./dashboard.html" class="nav-link px-2">Dashboard</a></li>
+      <li><a href="./recent sales.html" class="nav-link px-2">Recent Sales</a></li>
+      <li><a href="./Performance overview.html" class="nav-link px-2">Performance Overview</a></li>
+      <li><a href="./Low products alert.html" class="nav-link px-2">Low Products Alert</a></li>
+    </ul>
+
+    <!-- Search -->
+    <form class="col-12 col-lg-auto mb-3 mb-lg-0 me-lg-3" role="search">
+      <input type="search" class="form-control" placeholder="Search..." aria-label="Search">
+    </form>
+
+    <!-- Welcome Banner -->
+    <div class="container-fullwidth">
+      <h1> GrayStack Drone And Robotics Enterprise </h1>
+      <h4> Welcome! </h4>
+    </div>
+  </div>
+
+  <!-- Carousel -->
+  <div id="carouselExampleIndicators" class="carousel slide" data-bs-ride="carousel">
+    <div class="carousel-indicators">
+      <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="0" class="active"></button>
+      <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="1"></button>
+      <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="2"></button>
+      <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="3"></button>
+      <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="4"></button>
+      <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="5"></button>
+    </div>
+    <div class="carousel-inner">
+      <div class="carousel-item active"><img src="./ins images/drone image 1.jpg" class="d-block" alt="image 1"></div>
+      <div class="carousel-item"><img src="./ins images/drone image 2.jpg" class="d-block" alt="image 2"></div>
+      <div class="carousel-item"><img src="./ins images/drone image 3.jpg" class="d-block" alt="image 3"></div>
+      <div class="carousel-item"><img src="./ins images/drone image 4.jpg" class="d-block" alt="image 4"></div>
+      <div class="carousel-item"><img src="./ins images/ROBOT IMAGE 1.jpg" class="d-block" alt="image 5"></div>
+      <div class="carousel-item"><img src="./ins images/ROBOT IMAGE 2.jpg" class="d-block" alt="image 6"></div>
+    </div>
+    <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide="prev">
+      <span class="carousel-control-prev-icon"></span>
+      <span class="visually-hidden">Previous</span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide="next">
+      <span class="carousel-control-next-icon"></span>
+      <span class="visually-hidden">Next</span>
+    </button>
+  </div>
+
+  <script>
+    // Enable looping and autoplay
+    const myCarousel = document.querySelector('#carouselExampleIndicators');
+    new bootstrap.Carousel(myCarousel, {
+      interval: 3000,
+      wrap: true,
+      ride: 'carousel'
+    });
+  </script>
+
+  <!-- Products Section -->
+  <div class="container-fluid">
+    <div class="container-fullwidth">
+      <h1> PRODUCTS SECTION </h1>
+      <h4>WELCOME !!! HAVE FUN SHOPPING </h4>
+    </div>
+  </div>
+
+  <!-- Pricing -->
+  <div class="container py-3">
+    <header>
+      <div class="d-flex flex-column flex-md-row align-items-center pb-3 mb-4 border-bottom">
+        <a href="/" class="d-flex align-items-center link-body-emphasis text-decoration-none">
+          <svg xmlns="http://www.w3.org/2000/svg" width="40" height="32" viewBox="0 0 118 94">
+            <title> PRODUCTS </title>
+            <path d="M24.509 0c-6.733..." fill="currentColor"></path>
+          </svg>
+          <span class="fs-4"> GrayStack PRODUCTS </span>
+        </a>
+      </div>
+      <div class="pricing-header p-3 pb-md-4 mx-auto text-center">
+        <h1 class="display-4 fw-normal text-body-emphasis">Pricing</h1>
+      </div>
+    </header>
+
+    <main>
+      <!-- Pricing Cards -->
+      <div class="row row-cols-1 row-cols-md-3 mb-3 text-center">
+        <!-- Plans here (Regular / Premium / Special Premium) -->
+        ...
+      </div>
+
+      <!-- Ratings Table -->
+      <h2 class="display-6 text-center mb-4">RATINGS ⭐⭐⭐⭐⭐</h2>
+      <div class="table-responsive">
+        
+            ...
+          <table class="table text-center">
+          <thead>
+            <tr>
+              <th></th>
+              <th>5 Stars</th>
+              <th>4 Stars</th>
+              <th>3 Stars</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Table Rows --></tbody>
+        </table>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="pt-4 my-md-5 pt-md-5 border-top">
+      <div class="row">
+        <!-- Footer Columns -->
+        ...
+      </div>
+    </footer>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+
+  <!-- Sidebar Toggle Script -->
+  <script>
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('sidebar-collapse');
+    }
+  </script>
+
+
+
+</body>

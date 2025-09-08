@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment | GrayStack</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      height: 100vh;
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #14b62a, #0f8c20);
+      color: #fff;
+    }
+
+    .container {
+      background: #1c1f24;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+      width: 350px;
+      margin-bottom: 20px;
+    }
+
+    h2 {
+      text-align: center;
+      color: #14b62a;
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border: none;
+      border-radius: 5px;
+      font-size: 16px;
+    }
+
+    input[readonly] {
+      background: #333;
+      color: #ccc;
+      cursor: not-allowed;
+    }
+
+    button {
+      margin-top: 15px;
+      border: none;
+      padding: 10px;
+      width: 100%;
+      border-radius: 5px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .pay-btn {
+      background: #14b62a;
+      color: #fff;
+    }
+    .pay-btn:hover {
+      background: #0f8c20;
+    }
+
+    .back-btn {
+      background: #444;
+      color: #fff;
+    }
+    .back-btn:hover {
+      background: #666;
+    }
+
+    .bank-details {
+      margin-top: 20px;
+      background: #2b2f36;
+      padding: 15px;
+      border-radius: 8px;
+      text-align: center;
+      color: #fff;
+    }
+    .bank-details p {
+      margin: 5px 0;
+    }
+
+    .success {
+      text-align: center;
+      margin-top: 10px;
+      color: lightgreen;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Debit Card Payment</h2>
+
+    <label>Card Number</label>
+    <input type="text" id="cardNumber" placeholder="Enter card number" maxlength="16" />
+
+    <label>Expiry Date</label>
+    <input type="text" id="expiry" placeholder="MM/YY" maxlength="5" />
+
+    <label>CVV</label>
+    <input type="password" id="cvv" placeholder="CVV" maxlength="3" />
+
+    <label>Amount</label>
+    <input type="number" id="amount" readonly />
+
+    <button class="pay-btn" onclick="processPayment()">Pay Now</button>
+    <button class="back-btn" onclick="goBackToCart()">← Back to Cart</button>
+    
+    <p id="successMsg" class="success"></p>
+  </div>
+
+  <div class="bank-details">
+    <h3>Bank Transfer Details</h3>
+    <p><strong>Account Number:</strong> 9067501727</p>
+    <p><strong>Bank:</strong> OPAY</p>
+    <p><strong>Account Name:</strong> GrayStack Enterprise</p>
+    <p>Transfer and confirm with admin for processing.</p>
+  </div>
+
+  <script>
+    // Load total from cart
+    document.addEventListener("DOMContentLoaded", () => {
+      const orderTotal = localStorage.getItem("orderTotal") || 0;
+      document.getElementById("amount").value = orderTotal;
+    });
+
+    function processPayment() {
+      const card = document.getElementById("cardNumber").value;
+      const exp = document.getElementById("expiry").value;
+      const cvv = document.getElementById("cvv").value;
+      const amount = document.getElementById("amount").value;
+      const successMsg = document.getElementById("successMsg");
+
+      if (card && exp && cvv && amount > 0) {
+        successMsg.textContent = "Payment Successful! (Demo Mode)";
+
+        // Save sale
+        let sales = JSON.parse(localStorage.getItem("sales")) || [];
+        let cart = JSON.parse(localStorage.getItem("cart")) || [];
+        sales.push({
+          cart,
+          total: parseFloat(amount),
+          date: new Date().toDateString()
+        });
+        localStorage.setItem("sales", JSON.stringify(sales));
+
+        // Clear cart
+        localStorage.removeItem("cart");
+        localStorage.removeItem("orderTotal");
+
+        // Show confirmation page
+        document.body.innerHTML = `
+          <div style="text-align:center; margin-top:100px; font-family:Arial; color:#000;">
+            <h1>Your payment was successful!</h1>
+            <p>Thank you for your patronage 🎉</p>
+            <a href="index.html"
+               style="display:inline-block; margin-top:20px; background:#14b62a; color:#fff; 
+                      padding:12px 20px; border-radius:8px; text-decoration:none; font-size:16px;">
+               Go to Home
+            </a>
+          </div>
+        `;
+      } else {
+        successMsg.textContent = "Please fill all fields correctly!";
+        successMsg.style.color = "red";
+      }
+    }
+
+    function goBackToCart() {
+      window.location.href = "cart.html";
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,158 @@
+/* === Existing Styles === */
+.gradient-background {
+  background: linear-gradient(300deg, #00bfff, #ff4c68, #ef8172);
+  background-size: 180% 180%;
+  animation: gradient-animation 18s ease infinite;
+}
+
+@keyframes gradient-animation {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.dropdownMenuButton1 {
+  background-color: white;
+  text-emphasis: bold;
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 1060;
+}
+
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 280px;
+  background-color: #343a40;
+  color: white;
+  z-index: 1050;
+  transition: transform 0.3s ease;
+  height: 400px;
+}
+
+.sidebar-collapse {
+  transform: translateX(-100%);
+}
+
+.sidebar-content {
+  padding: 20px;
+}
+
+.sidebar-toggle-btn {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  z-index: 1060;
+  background-color: #343a40;
+  border: none;
+  color: white;
+  padding: 10px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+#links-emphasis {
+  text-align: center;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+h1 {
+  text-align: center;
+  font-size: 40px;
+  font-weight: bold;
+  color: #333;
+  margin-top: 20px;
+}
+
+#card-images {
+  margin-top: 20px;
+  width: 50px;
+}
+
+/* === New Responsive Rules === */
+
+/* Tablets & Small Laptops (768px and below) */
+@media (max-width: 768px) {
+  h1 {
+    font-size: 28px;
+  }
+
+  #links-emphasis {
+    font-size: 16px;
+  }
+
+  .sidebar {
+    width: 220px;
+  }
+
+  table,
+  th,
+  td {
+    font-size: 14px;
+    padding: 8px;
+  }
+
+  .hero-nav a,
+  button {
+    padding: 10px;
+    font-size: 14px;
+  }
+
+  .login-container {
+    width: 80%;
+  }
+}
+
+/* Phones (480px and below) */
+@media (max-width: 480px) {
+  h1 {
+    font-size: 24px;
+  }
+
+  .hero-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .hero-nav a,
+  .pay-btn,
+  .back-btn {
+    width: 100%;
+    font-size: 14px;
+    padding: 12px;
+  }
+
+  .login-container {
+    width: 100%;
+    padding: 20px;
+  }
+
+  table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .cta button {
+    width: 100%;
+  }
+}
+
+/* Larger Screens (1200px and above) */
+@media (min-width: 1200px) {
+  .container {
+    max-width: 1200px;
+    margin: auto;
+  }
+}

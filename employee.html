@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Employee Login | GrayStack</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #1e293b, #0f8c20);
+      color: #fff;
+    }
+    .login-container {
+      background: #1c1f24;
+      padding: 30px;
+      border-radius: 10px;
+      text-align: center;
+      width: 320px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    }
+    .login-container h2 {
+      color: #14b62a;
+      margin-bottom: 20px;
+    }
+    input {
+      display: block;
+      width: 92%;
+      margin: 10px auto;
+      padding: 10px;
+      border-radius: 5px;
+      border: none;
+      font-size: 16px;
+    }
+    button {
+      background: #14b62a;
+      color: #fff;
+      border: none;
+      padding: 10px;
+      width: 96%;
+      border-radius: 5px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    button:hover {
+      background: #0f8c20;
+    }
+    .error {
+      margin-top: 10px;
+      color: #ff9999;
+      font-size: 14px;
+      min-height: 18px;
+    }
+    .hint {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <h2>Employee Login</h2>
+
+    <!-- use a form so Enter/Return works naturally -->
+    <form id="loginForm" autocomplete="on">
+      <input type="text" id="username" placeholder="Username" autocomplete="username" />
+      <input type="password" id="password" placeholder="Password" autocomplete="current-password" />
+      <button type="submit">Login</button>
+    </form>
+
+    <p id="error-message" class="error"></p>
+    <p class="hint">Demo only — do not use client-side auth for production.</p>
+  </div>
+
+  <script>
+    // Demo credentials (client-side only)
+    const CORRECT_USER = 'graystack-enterprise';
+    const CORRECT_PASS = 'graystackGO45$';
+
+    const form = document.getElementById('loginForm');
+    const errorMsg = document.getElementById('error-message');
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      login();
+    });
+
+    function login() {
+      // trim and normalize inputs to avoid accidental whitespace/case issues
+      const userInput = document.getElementById('username').value.trim().toLowerCase();
+      const passInput = document.getElementById('password').value.trim();
+
+      // Debug help (uncomment while testing). NEVER enable in production:
+      // console.log('DEBUG login attempt:', { userInput, passInput });
+
+      // Strict check: username matches (case-insensitive), password trimmed.
+      // For demo convenience also accept the variant without `$` (optional).
+      const passAccepted = (passInput === CORRECT_PASS) || (passInput === 'graystackGO45');
+
+      if (userInput === CORRECT_USER && passAccepted) {
+        // success — go to recent sales page
+        window.location.href = 'sales.html';
+      } else {
+        errorMsg.textContent = 'Invalid username or password!';
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GSMS — GrayStack Management System</title>
+
+  <script>
+    (function () {
+      const savedTheme = localStorage.getItem('theme');
+      if (savedTheme === 'light') document.documentElement.classList.remove('dark');
+      else document.documentElement.classList.add('dark');
+      const savedSidebar = localStorage.getItem('sidebarCollapsed');
+      if (savedSidebar === 'true') document.documentElement.classList.add('sidebar-collapsed');
+    })();
+  </script>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+
+  <style>
+    .sidebar { min-width: 260px; transition: all 0.3s ease; }
+    .sidebar-collapsed .sidebar { width: 64px; min-width: 64px; overflow: hidden; }
+    .sidebar-collapsed .sidebar h1, .sidebar-collapsed .sidebar p, .sidebar-collapsed .sidebar nav a span, .sidebar-collapsed .sidebar div { display: none; }
+    .sidebar-collapsed .sidebar nav a { text-align: center; }
+    .kpi { min-width: 160px; }
+    .table-fixed th, .table-fixed td { white-space: nowrap; }
+    .history { max-height: 180px; overflow:auto; }
+  </style>
+
+  <!-- (Tailwind preflight / utility styles omitted for brevity; you can keep your original embedded compiled CSS) -->
+</head>
+<body class="bg-gray-50 text-gray-800 dark:bg-gray-900 dark:text-white font-sans">
+  <div class="min-h-screen flex">
+    <aside id="sidebar" class="sidebar bg-green-700 text-white p-6 hidden md:block">
+      <h1 class="text-2xl font-semibold">Graystack</h1>
+      <p class="text-sm mt-1">Management System</p>
+      <nav class="mt-8 space-y-2">
+        <a href="./dashboard.html" class="block px-3 py-2 rounded hover:bg-green-600"><span>Dashboard</span></a>
+        <a href="./products.html" class="block px-3 py-2 rounded hover:bg-green-600"><span>Products</span></a>
+        <a href="./inventory.html" class="block px-3 py-2 rounded hover:bg-green-600"><span>Inventory</span></a>
+        <a href="./sales.html" class="block px-3 py-2 rounded hover:bg-green-600"><span>Employee Sales</span></a>
+      </nav>
+      <div class="mt-8 text-xs">v0.2 • Dark theme</div>
+    </aside>
+
+    <main class="flex-1 flex flex-col">
+      <header class="bg-white dark:bg-gray-800 border-b border-gray-700 p-4 flex items-center justify-between">
+        <div class="flex items-center gap-4">
+          <button id="menuBtn" class="md:hidden p-2 rounded hover:bg-gray-200 dark:hover:bg-gray-700">☰</button>
+          <button id="collapseBtn" class="hidden md:block p-2 rounded hover:bg-gray-200 dark:hover:bg-gray-700">⇔</button>
+          <div class="text-lg font-medium">Dashboard</div>
+          <div class="ml-6 text-sm text-gray-500 dark:text-gray-400">Africa/Lagos • Graystack Branch</div>
+        </div>
+        <div class="flex items-center gap-4">
+          <input id="globalSearch" class="border rounded px-3 py-2 text-sm w-64 dark:bg-gray-700 dark:border-gray-600 dark:text-white" placeholder="Search products, SKUs, customers...">
+          <a href="./inventory.html"> <button id="newProductBtn" class="bg-indigo-600 text-white px-4 py-2 rounded text-sm">+ New Product</button> </a>
+          <button id="themeToggle" class="p-2 rounded bg-gray-200 dark:bg-gray-700" aria-label="Toggle theme">🌙</button>
+          <div class="flex items-center gap-3">
+            <button class="p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700">🔔</button>
+            <img src="https://ui-avatars.com/api/?name=QS&amp;background=2563EB&amp;color=fff" alt="avatar" class="w-8 h-8 rounded-full">
+          </div>
+        </div>
+      </header>
+
+      <section class="p-6 space-y-6 flex-1">
+        <div class="flex gap-4 overflow-x-auto pb-2" id="kpiRow">
+          <div class="kpi bg-white dark:bg-gray-800 p-4 rounded shadow-sm min-w-[200px]">
+            <div class="text-xs text-gray-500 dark:text-gray-400">Revenue Today</div>
+            <div id="revenueToday" class="text-2xl font-bold">$0</div>
+            <div id="revChange" class="text-sm text-green-600 mt-1">No data</div>
+          </div>
+          <div class="kpi bg-white dark:bg-gray-800 p-4 rounded shadow-sm">
+            <div class="text-xs text-gray-500 dark:text-gray-400">Units Sold</div>
+            <div id="unitsSold" class="text-2xl font-bold">0</div>
+            <div class="text-sm text-gray-500 dark:text-gray-400 mt-1">Last 24 hours</div>
+          </div>
+          <div class="kpi bg-white dark:bg-gray-800 p-4 rounded shadow-sm">
+            <div class="text-xs text-gray-500 dark:text-gray-400">Stock Value</div>
+            <div id="stockValue" class="text-2xl font-bold">$3,180,000</div>
+            <div class="text-sm text-yellow-600 mt-1" id="lowStock">0 low-stock items</div>
+          </div>
+          <div class="kpi bg-white dark:bg-gray-800 p-4 rounded shadow-sm">
+            <div class="text-xs text-gray-500 dark:text-gray-400">Gross Margin</div>
+            <div id="grossMargin" class="text-2xl font-bold">0.0%</div>
+            <div class="text-sm text-gray-500 dark:text-gray-400 mt-1">Monthly change</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div id="products" class="lg:col-span-2 bg-white dark:bg-gray-800 p-4 rounded shadow-sm">
+            <div class="flex justify-between items-center mb-3">
+              <h2 class="text-lg font-semibold">Products</h2>
+              <div class="flex items-center gap-2">
+                <select id="filterCategory" class="border rounded px-2 py-1 text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                  <option value="">All categories</option>
+                </select>
+                <button id="exportBtn" class="text-sm bg-gray-100 dark:bg-gray-700 px-3 py-1 rounded">Export</button>
+              </div>
+            </div>
+            <div class="overflow-auto max-h-[420px]">
+              <table class="min-w-full table-fixed text-sm">
+                <thead class="bg-gray-50 dark:bg-gray-700 sticky top-0">
+                  <tr>
+                    <th class="text-left px-3 py-2">SKU</th>
+                    <th class="text-left px-3 py-2">Name</th>
+                    <th class="text-left px-3 py-2">Category</th>
+                    <th class="text-right px-3 py-2">Cost ($)</th>
+                    <th class="text-right px-3 py-2">Price ($)</th>
+                    <th class="text-right px-3 py-2">On Hand</th>
+                    <th class="text-right px-3 py-2">Reorder</th>
+                  </tr>
+                </thead>
+                <tbody id="productsTable" class="divide-y dark:divide-gray-600">
+                  <!-- initial static rows removed; renderProducts() will populate -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="sales" class="bg-white dark:bg-gray-800 p-4 rounded shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-lg font-semibold">POS / Quick Sale</h2>
+              <div class="text-xs text-gray-500 dark:text-gray-400">Cashier: <strong>Pauche</strong></div>
+            </div>
+
+            <div class="space-y-3">
+              <input id="scanInput" placeholder="Scan barcode or search product" class="w-full border rounded px-3 py-2 text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white" autofocus="">
+              <div class="border rounded p-3 max-h-56 overflow-auto dark:border-gray-600">
+                <table class="w-full text-sm">
+                  <thead>
+                    <tr class="text-left text-gray-500 dark:text-gray-400 text-xs">
+                      <th>Item</th>
+                      <th class="text-right">Qty</th>
+                      <th class="text-right">Price</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cartBody" class="divide-y dark:divide-gray-600"></tbody>
+                </table>
+              </div>
+
+              <div class="flex justify-between items-center">
+                <div class="text-sm text-gray-500 dark:text-gray-400">Subtotal</div>
+                <div class="text-lg font-bold" id="subtotal">$0</div>
+              </div>
+              <div class="flex gap-2">
+                <button id="payCashBtn" class="flex-1 bg-green-600 text-white py-2 rounded">Pay: Cash</button>
+                <button id="saveDraftBtn" class="flex-1 bg-gray-100 dark:bg-gray-700 py-2 rounded">Save Draft</button>
+              </div>
+
+              <hr>
+              <h3 class="text-sm font-semibold"> Recent History</h3>
+              <button onclick="exportSalesCSV()" class="bg-indigo-500 text-white text-sm px-2 py-1 rounded mb-2">Export CSV</button>
+              <button onclick="backupSales()" class="bg-blue-500 text-white text-sm px-2 py-1 rounded">Backup Sales</button>
+              <label class="bg-yellow-500 text-white text-sm px-2 py-1 rounded cursor-pointer">
+                Restore Sales <input type="file" id="restoreFile" accept="application/json" hidden="">
+              </label>
+              <button onclick="clearAllSales()" class="bg-red-500 text-white text-sm px-2 py-1 rounded">Clear All Sales</button>
+            </div>
+            <div class="flex flex-wrap gap-2 mb-2">
+              <div id="historyList" class="history text-xs mt-2"><div class="text-sm text-gray-500">No sales yet</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-gray-800 p-4 rounded shadow-sm mt-6">
+          <h2 class="text-lg font-semibold mb-3">Monthly Sales</h2>
+          <canvas id="salesChart" height="398" width="995" style="display: block; box-sizing: border-box; height: 398px; width: 995px;"></canvas>
+        </div>
+      </section>
+
+      <footer class="p-4 text-center text-xs text-gray-500 dark:text-gray-400 border-t dark:border-gray-700">© Graystack • Management System</footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    // Helpers for storage
+    const TODAY = (d => d.toISOString().slice(0,10))(new Date());
+
+    function readProducts(){ return JSON.parse(localStorage.getItem('products') || '[]'); }
+    function readSales(){ return JSON.parse(localStorage.getItem('sales') || '[]'); }
+    function saveSales(list){ localStorage.setItem('sales', JSON.stringify(list)); localStorage.setItem('sales_last_update', new Date().toISOString()); }
+
+    // Robust normalizeDate: accepts Date objects, ISO strings, or objects with timestamp/date fields
+    function normalizeDate(item){
+      if (!item) return new Date();
+      // If item is a Date already
+      if (item instanceof Date) return item;
+      // If item is a string (ISO timestamp)
+      if (typeof item === 'string') {
+        const d = new Date(item);
+        return isNaN(d) ? new Date() : d;
+      }
+      // If item is an object with timestamp or date fields
+      const ts = item.timestamp || item.date || item.time || item.createdAt;
+      if (ts) {
+        const d = new Date(ts);
+        return isNaN(d) ? new Date() : d;
+      }
+      // fallback: now
+      return new Date();
+    }
+
+    // Products table rendering
+    const productsTable = document.getElementById('productsTable');
+    function renderProducts(){
+      const list = readProducts();
+      productsTable.innerHTML = '';
+      let lowCount = 0;
+      list.forEach(p => {
+        const onhand = Math.max(0, p.onhand||0);
+        const reorder = Math.max(0, p.reorder||0);
+        if(onhand < reorder) lowCount++;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="px-3 py-2">${p.sku || ''}</td>
+          <td class="px-3 py-2">${p.name || ''}</td>
+          <td class="px-3 py-2">${p.category || ''}</td>
+          <td class="px-3 py-2 text-right">${(p.cost||0).toLocaleString()}</td>
+          <td class="px-3 py-2 text-right font-semibold">${(p.price||0).toLocaleString()}</td>
+          <td class="px-3 py-2 text-right">${onhand}</td>
+          <td class="px-3 py-2 text-right">${reorder}</td>`;
+        productsTable.appendChild(tr);
+      });
+      document.getElementById('lowStock').textContent =
+        lowCount === 1 ? "1 low-stock item" : `${lowCount} low-stock items`;
+    }
+
+    // KPI computation
+    function computeKPIs(){
+      const sales = readSales();
+      let revenueToday=0, unitsToday=0;
+
+      sales.forEach(s => {
+        const ts = normalizeDate(s);
+        const saleDay = ts.toISOString().slice(0,10);
+        if(saleDay === TODAY){
+          revenueToday += Number(s.total || 0);
+          if(Array.isArray(s.cart)){
+            s.cart.forEach(it => unitsToday += Number(it.qty || 0));
+          } else {
+            unitsToday += Number(s.qty || 0);
+          }
+        }
+      });
+
+      document.getElementById('revenueToday').textContent = `$${revenueToday.toLocaleString()}`;
+      document.getElementById('unitsSold').textContent = unitsToday;
+
+      const products = readProducts();
+      let stockValue = products.reduce((acc,p)=>acc + (Math.max(0,p.price||0) * Math.max(0,p.onhand||0)),0);
+      document.getElementById('stockValue').textContent = `$${stockValue.toLocaleString()}`;
+
+      const now=new Date(); const firstDayCurr=new Date(now.getFullYear(),now.getMonth(),1);
+      const firstDayPrev=new Date(now.getFullYear(),now.getMonth()-1,1);
+      const lastDayPrev=new Date(now.getFullYear(),now.getMonth(),0);
+      let currMonthTotal=0,prevMonthTotal=0;
+      sales.forEach(s=>{
+        const ts=normalizeDate(s);
+        if(ts>=firstDayCurr) currMonthTotal += Number(s.total || 0);
+        if(ts>=firstDayPrev && ts<=lastDayPrev) prevMonthTotal += Number(s.total || 0);
+      });
+      let percent=0,text='';
+      if(prevMonthTotal===0 && currMonthTotal===0){ percent=0; text='No data'; }
+      else if(prevMonthTotal===0 && currMonthTotal>0){ percent=100; text='↑ 100% vs prev month'; }
+      else{ percent = ((currMonthTotal - prevMonthTotal)/prevMonthTotal) * 100;
+            text=(percent>=0?'↑ ':'↓ ')+Math.abs(percent).toFixed(1)+'% vs prev month'; }
+      document.getElementById('grossMargin').textContent = `${percent.toFixed(1)}%`;
+      document.getElementById('revChange').textContent = text;
+    }
+
+    // History rendering
+    function renderHistory(){
+      const sales = readSales();
+      const listEl = document.getElementById('historyList');
+      listEl.innerHTML = '';
+      const last = sales.slice().reverse().slice(0,20);
+      last.forEach(s=>{
+        const time = normalizeDate(s).toLocaleString();
+        const amt = s.total ? `$${Number(s.total).toLocaleString()}` : '$0';
+        const el = document.createElement('div');
+        el.className = 'py-2 border-b';
+        el.innerHTML = `<div class="flex justify-between"><div>${time}</div><div class="font-semibold">${amt}</div></div>
+                        <div class="text-xs text-gray-500">${(s.employee? 'By: '+s.employee : '')} ${(s.note)? ' • '+s.note : ''}</div>`;
+        listEl.appendChild(el);
+      });
+      if(last.length===0) listEl.innerHTML = `<div class="text-sm text-gray-500">No sales yet</div>`;
+    }
+
+    // Export CSV for sales
+    function exportSalesCSV(){
+      const sales = readSales();
+      let csv = "Time,Employee,Total,Items,Note\n";
+      sales.forEach(s=>{
+        const time = normalizeDate(s).toLocaleString();
+        const items = (s.cart||[]).map(it=>`${it.name} x${it.qty}`).join('; ');
+        // wrap fields in quotes to be safe with commas
+        csv += `"${time}","${s.employee||''}",${Number(s.total||0)},"${items}","${s.note||''}"\n`;
+      });
+      const blob = new Blob([csv],{type:'text/csv'});
+      const url = URL.createObjectURL(blob); const a = document.createElement('a');
+      a.href = url; a.download = 'sales_history.csv'; a.click(); URL.revokeObjectURL(url);
+    }
+
+    // POS cart
+    let posCart = []; const cartBody = document.getElementById('cartBody'); const subtotalEl = document.getElementById('subtotal');
+    function renderPOSCart(){ cartBody.innerHTML=''; let total=0;
+      posCart.forEach(i=>{ const line = (i.qty||1) * (i.price||0); total += line;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td class="py-2">${i.name}</td><td class="py-2 text-right">${i.qty}</td><td class="py-2 text-right">$${line.toLocaleString()}</td>`;
+        cartBody.appendChild(tr);
+      });
+      subtotalEl.textContent = `$${total.toLocaleString()}`;
+    }
+
+    // Barcode / enter handling
+    document.getElementById('scanInput').addEventListener('keypress',(e)=>{
+      if(e.key==='Enter'){
+        const v = e.target.value.trim(); if(!v) return;
+        const products = readProducts();
+        const prod = products.find(p=>p.sku === v) || products.find(p=>p.name && p.name.toLowerCase() === v.toLowerCase());
+        if(!prod){ alert('Product not found'); e.target.value=''; return; }
+        const existing = posCart.find(x=>x.sku === prod.sku);
+        if(existing) existing.qty += 1; else posCart.push({...prod, qty:1});
+        renderPOSCart(); e.target.value = '';
+      }
+    });
+
+    // When paying cash
+    document.getElementById('payCashBtn').addEventListener('click',()=>{
+      if(posCart.length === 0) return alert('Cart is empty');
+      const total = posCart.reduce((s,i) => s + (i.qty * i.price), 0);
+
+      const s = readSales();
+      s.push({cart: posCart, total, timestamp: new Date().toISOString(), employee: 'POS-Cash'});
+      saveSales(s);
+
+      let products = readProducts();
+      posCart.forEach(item=>{
+        const idx = products.findIndex(p=>p.sku === item.sku);
+        if(idx >= 0){
+          products[idx].onhand = Math.max(0, (products[idx].onhand||0) - item.qty);
+        }
+      });
+      localStorage.setItem("products", JSON.stringify(products));
+      localStorage.setItem("products_last_update", new Date().toISOString());
+
+      posCart = [];
+      renderPOSCart();
+      renderProducts();
+      computeKPIs();
+      renderHistory();
+      renderSalesChart();
+      alert('Sale recorded and stock updated!');
+    });
+
+    // Sales chart management (destroy old chart before creating a new one)
+    let salesChartInstance = null;
+    function renderSalesChart(){
+      const sales = readSales();
+      const monthly = {};
+      sales.forEach(s=>{
+        const d = normalizeDate(s);
+        const key = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,'0');
+        monthly[key] = (monthly[key] || 0) + Number(s.total || 0);
+      });
+      const labels = Object.keys(monthly).sort();
+      const data = labels.map(k => monthly[k]);
+
+      const canvas = document.getElementById('salesChart');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      // Destroy previous chart instance if exists
+      if (salesChartInstance) {
+        try { salesChartInstance.destroy(); } catch(e) { /* ignore */ }
+        salesChartInstance = null;
+      }
+
+      // If there's no data, show an empty chart or skip creation
+      if (labels.length === 0) {
+        // Create an empty chart with a single zero point so UI doesn't break
+        salesChartInstance = new Chart(ctx, {
+          type: 'line',
+          data: { labels: ['No data'], datasets: [{ label: 'Monthly Sales ($)', data: [0], fill: false }] },
+          options: { responsive:true, scales:{ y:{ beginAtZero:true } } }
+        });
+        return;
+      }
+
+      // Create chart
+      salesChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: { labels, datasets: [{ label: 'Monthly Sales ($)', data, borderColor: '#14b62a', fill: false }] },
+        options: { responsive:true, scales:{ y:{ beginAtZero:true } } }
+      });
+    }
+
+    // Init + listeners
+    function init(){ renderProducts(); computeKPIs(); renderHistory(); renderSalesChart(); }
+    window.addEventListener('storage',(e)=>{ if(e.key === 'products_last_update' || e.key === 'sales_last_update'){ renderProducts(); computeKPIs(); renderHistory(); renderSalesChart(); }});
+    init();
+
+    // Theme toggle (show the icon of the action the button performs)
+    const themeToggle = document.getElementById('themeToggle');
+    function updateThemeButton(){
+      // If currently dark, button should show sun (action -> switch to light)
+      themeToggle.textContent = document.documentElement.classList.contains('dark') ? '☀️' : '🌙';
+    }
+    updateThemeButton();
+    themeToggle.addEventListener('click',()=>{
+      document.documentElement.classList.toggle('dark');
+      localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+      updateThemeButton();
+    });
+
+    // Sidebar menu / collapse
+    document.getElementById('menuBtn').addEventListener('click', ()=> document.getElementById('sidebar').classList.toggle('hidden'));
+    document.getElementById('collapseBtn').addEventListener('click', ()=> {
+      document.documentElement.classList.toggle('sidebar-collapsed');
+      localStorage.setItem('sidebarCollapsed', document.documentElement.classList.contains('sidebar-collapsed'));
+    });
+
+    // Export products JSON
+    document.getElementById('exportBtn').addEventListener('click', ()=>{
+      const data = readProducts();
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'products.json'; a.click(); URL.revokeObjectURL(url);
+    });
+
+    function backupSales(){
+      const sales = readSales();
+      const blob = new Blob([JSON.stringify(sales, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'sales_backup.json'; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById('restoreFile').addEventListener('change', function(){
+      const file = this.files[0]; if(!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const restored = JSON.parse(e.target.result);
+          if (Array.isArray(restored)) {
+            saveSales(restored);
+            renderHistory(); computeKPIs(); renderSalesChart();
+            alert("Sales restored successfully!");
+          } else alert("Invalid file format");
+        } catch(err){ alert("Error reading file"); }
+      };
+      reader.readAsText(file);
+    });
+
+    function clearAllSales(){
+      if(confirm("Are you sure you want to clear ALL sales history? This cannot be undone.")){
+        localStorage.removeItem('sales');
+        localStorage.setItem('sales_last_update', new Date().toISOString());
+        renderHistory();
+        computeKPIs();
+        renderSalesChart();
+        alert("All sales history cleared!");
+      }
+    }
+  </script>
+</body>
+</html>
